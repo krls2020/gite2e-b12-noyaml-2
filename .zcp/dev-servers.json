@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "previewPortBase": 4000,
+  "servers": [
+    {
+      "name": "web",
+      "port": 3000,
+      "healthPath": "/",
+      "command": "node --watch server.js",
+      "cwd": ".",
+      "service": "apppool"
+    }
+  ]
+}

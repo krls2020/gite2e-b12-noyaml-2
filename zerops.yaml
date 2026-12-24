@@ -1,0 +1,50 @@
+zerops:
+  - setup: apppool
+    build:
+      base: ubuntu/nodejs@24
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 4001
+          httpSupport: true
+        - port: 4002
+          httpSupport: true
+        - port: 4003
+          httpSupport: true
+        - port: 4004
+          httpSupport: true
+        - port: 4005
+          httpSupport: true
+        - port: 4006
+          httpSupport: true
+        - port: 4007
+          httpSupport: true
+        - port: 4008
+          httpSupport: true
+        - port: 4009
+          httpSupport: true
+        - port: 4010
+          httpSupport: true
+      start: zcp-devsup run
+  # containers: several
+  - setup: app
+    build:
+      base: ubuntu/nodejs@24
+      deployFiles:
+        - package.json
+        - server.js
+      cache: true # Keep: without it Zerops deletes the build container after each build, which can cut off the whole project for seconds.
+    deploy:
+      readinessCheck:
+        httpGet:
+          port: 3000
+          path: /
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 3000
+          httpSupport: true
+      envVariables:
+        NODE_ENV: production
+        PORT: "3000"
+      start: npm start
