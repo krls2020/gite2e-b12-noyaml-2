@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "previewPortBase": 4000,
+  "servers": [
+    {
+      "name": "web",
+      "port": 3000,
+      "command": "PORT=3000 node server.js",
+      "cwd": "web",
+      "watch": { "paths": ["web"] },
+      "service": "webpool"
+    },
+    {
+      "name": "api",
+      "port": 3001,
+      "command": "PORT=3001 node server.js",
+      "cwd": "api",
+      "watch": { "paths": ["api"] },
+      "service": "apipool"
+    },
+    {
+      "name": "counter",
+      "port": 3002,
+      "command": "PORT=3002 node server.js",
+      "cwd": "counter",
+      "watch": { "paths": ["counter"] },
+      "service": "counterpool"
+    }
+  ]
+}

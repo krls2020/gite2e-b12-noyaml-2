@@ -1,0 +1,152 @@
+zerops:
+  - setup: webpool
+    build:
+      base: ubuntu/nodejs@24
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 4001
+          httpSupport: true
+        - port: 4002
+          httpSupport: true
+        - port: 4003
+          httpSupport: true
+        - port: 4004
+          httpSupport: true
+        - port: 4005
+          httpSupport: true
+        - port: 4006
+          httpSupport: true
+        - port: 4007
+          httpSupport: true
+        - port: 4008
+          httpSupport: true
+        - port: 4009
+          httpSupport: true
+        - port: 4010
+          httpSupport: true
+      envVariables:
+        # The menu, read by the web's server.
+        API_URL: http://apistage:3001
+        # The counter, called by the visitor's browser.
+        COUNTER_URL: https://counterstage-${zeropsSubdomainHost}-3002.prg1.zerops.app
+      start: zcp-devsup run
+  # containers: several
+  - setup: web
+    build:
+      base: ubuntu/nodejs@24
+      deployFiles: web/~
+      cache: true # Keep: without it Zerops deletes the build container after each build, which can cut off the whole project for seconds.
+    deploy:
+      readinessCheck:
+        httpGet:
+          port: 3000
+          path: /
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 3000
+          httpSupport: true
+      envVariables:
+        NODE_ENV: production
+        PORT: "3000"
+      start: node server.js
+  - setup: apipool
+    build:
+      base: ubuntu/nodejs@24
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 4001
+          httpSupport: true
+        - port: 4002
+          httpSupport: true
+        - port: 4003
+          httpSupport: true
+        - port: 4004
+          httpSupport: true
+        - port: 4005
+          httpSupport: true
+        - port: 4006
+          httpSupport: true
+        - port: 4007
+          httpSupport: true
+        - port: 4008
+          httpSupport: true
+        - port: 4009
+          httpSupport: true
+        - port: 4010
+          httpSupport: true
+      start: zcp-devsup run
+  # containers: several
+  - setup: api
+    build:
+      base: ubuntu/nodejs@24
+      deployFiles: api/~
+      cache: true # Keep: without it Zerops deletes the build container after each build, which can cut off the whole project for seconds.
+    deploy:
+      readinessCheck:
+        httpGet:
+          port: 3001
+          path: /
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 3001
+          httpSupport: true
+      envVariables:
+        NODE_ENV: production
+        PORT: "3001"
+      start: node server.js
+  - setup: counterpool
+    build:
+      base: ubuntu/nodejs@24
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 4001
+          httpSupport: true
+        - port: 4002
+          httpSupport: true
+        - port: 4003
+          httpSupport: true
+        - port: 4004
+          httpSupport: true
+        - port: 4005
+          httpSupport: true
+        - port: 4006
+          httpSupport: true
+        - port: 4007
+          httpSupport: true
+        - port: 4008
+          httpSupport: true
+        - port: 4009
+          httpSupport: true
+        - port: 4010
+          httpSupport: true
+      envVariables:
+        REDIS_URL: ${cache_connectionString}
+      start: zcp-devsup run
+  # containers: several
+  - setup: counter
+    build:
+      base: ubuntu/nodejs@24
+      buildCommands:
+        - cd counter && npm ci --omit=dev
+      deployFiles: counter/~
+      cache: true # Keep: without it Zerops deletes the build container after each build, which can cut off the whole project for seconds.
+    deploy:
+      readinessCheck:
+        httpGet:
+          port: 3002
+          path: /
+    run:
+      base: ubuntu/nodejs@24
+      ports:
+        - port: 3002
+          httpSupport: true
+      envVariables:
+        NODE_ENV: production
+        PORT: "3002"
+        REDIS_URL: ${cache_connectionString}
+      start: node server.js
